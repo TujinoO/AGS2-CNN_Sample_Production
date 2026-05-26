@@ -113,21 +113,36 @@
 
 ## 运行示例（你当前测试数据）
 
-```bash
-python -m hyperspectral_pseudo_label_generator.cli ^
-  --image "D:\Grp_data\Air-Ground_Spectral-Spatial_CNN\2_Sample_Production\GF5A_AHSI_E89.3_N38.7_20250823_clip4.tif" ^
-  --reference "D:\Grp_data\Air-Ground_Spectral-Spatial_CNN\2_Sample_Production\gsrsl.npy" ^
-  --metadata "D:\Grp_data\Air-Ground_Spectral-Spatial_CNN\2_Sample_Production\gf5a_wavelengths.csv" ^
-  --n-components 10 ^
-  --ore-percentile 3.0 ^
-  --non-ore-percentile 6.5 ^
-  --ambiguity-threshold 3e-7 ^
-  --shadow-exclusion-percentile 5.0 ^
-  --chunk-size 500 ^
-  --amcs-shadow-corr-threshold 0.14 ^
-  --amcs-snr-threshold 1.8 ^
-  --amcs-moran-threshold 0.10 ^
-  --output-dir "D:\Grp_data\Air-Ground_Spectral-Spatial_CNN\2_Sample_Production" ^
+```powershell
+python -m hyperspectral_pseudo_label_generator.cli --image D:\Grp_data\Air-Ground_Spectral-Spatial_CNN\2_Sample_Production\GF5A_AHSI_E89.3_N38.7_20240126_experiment.tif --reference "D:\Grp_data\Air-Ground_Spectral-Spatial_CNN\2_Sample_Production\gsrsl.npy" `
+  --metadata "D:\Grp_data\Air-Ground_Spectral-Spatial_CNN\2_Sample_Production\gf5a_wavelengths.csv" `
+  --n-components 10 `
+  --ore-percentile 17.0 `
+  --non-ore-percentile 6.5 `
+  --ambiguity-threshold 2e-7 `
+  --chunk-size 1000 `
+  --amcs-shadow-corr-threshold 0.14 `
+  --amcs-snr-threshold 1.8 `
+  --amcs-moran-threshold 0.10 `
+  --sid-smoothing-window 3 `
+  --sid-invariant-weight 0.6 `
+  --sid-disagreement-penalty 0.6 `
+  --pre-shadow-global-percentile 25.0 `
+  --pre-shadow-local-percentile 25.0 `
+  --pre-edge-percentile 90.0 `
+  --pre-unreliable-dilation-radius 2 `
+  --shadow-exclusion-percentile 22.0 `
+  --shadow-local-percentile 22.0 `
+  --shadow-local-window-size 151 `
+  --edge-exclusion-percentile 88.0 `
+  --rich-min-neighbors 1 `
+  --poor-min-neighbors 1 `
+  --rich-core-window-size 25 `
+  --rich-core-min-density 0.015 `
+  --poor-near-rich-radius 12 `
+  --rich-to-poor-sid-margin -3e-4 `
+  --poor-confidence-percentile 2.0 `
+  --output-dir "D:\Grp_data\Air-Ground_Spectral-Spatial_CNN\2_Sample_Production\output_Presentation" `
   --output-file "pseudo_label_balance_refined_final.tif"
 ```
 
@@ -140,20 +155,37 @@ from hyperspectral_pseudo_label_generator import ProcessingConfig, PseudoLabelPi
 
 config = ProcessingConfig(
     n_components=10,
-    ore_percentile=3.0,
+    ore_percentile=17.0,
     non_ore_percentile=6.5,
-    ambiguity_threshold=3e-7,
-    shadow_exclusion_percentile=5.0,
-    chunk_size=500,
+    ambiguity_threshold=2e-7,
+    chunk_size=1000,
     amcs_shadow_corr_threshold=0.14,
     amcs_snr_threshold=1.8,
     amcs_moran_threshold=0.10,
-    output_dir=r"D:\Grp_data\Air-Ground_Spectral-Spatial_CNN\2_Sample_Production",
+    sid_smoothing_window=3,
+    sid_invariant_weight=0.6,
+    sid_disagreement_penalty=0.6,
+    pre_shadow_global_percentile=25.0,
+    pre_shadow_local_percentile=25.0,
+    pre_edge_percentile=90.0,
+    pre_unreliable_dilation_radius=2,
+    shadow_exclusion_percentile=22.0,
+    shadow_local_percentile=22.0,
+    shadow_local_window_size=151,
+    edge_exclusion_percentile=88.0,
+    rich_min_neighbors=1,
+    poor_min_neighbors=1,
+    rich_core_window_size=25,
+    rich_core_min_density=0.015,
+    poor_near_rich_radius=12,
+    rich_to_poor_sid_margin=-3e-4,
+    poor_confidence_percentile=2.0,
+    output_dir=r"D:\Grp_data\Air-Ground_Spectral-Spatial_CNN\2_Sample_Production\output",
 )
 
 pipeline = PseudoLabelPipeline(config)
 labels = pipeline.run(
-    image_path=r"D:\Grp_data\Air-Ground_Spectral-Spatial_CNN\2_Sample_Production\GF5A_AHSI_E89.3_N38.7_20250823_clip4.tif",
+    image_path=r"D:\Grp_data\Air-Ground_Spectral-Spatial_CNN\2_Sample_Production\GF5A_AHSI_E89.3_N38.7_20240126_experiment.tif",
     reference_path=r"D:\Grp_data\Air-Ground_Spectral-Spatial_CNN\2_Sample_Production\gsrsl.npy",
     metadata_path=r"D:\Grp_data\Air-Ground_Spectral-Spatial_CNN\2_Sample_Production\gf5a_wavelengths.csv",
     output_filename="pseudo_label_balance_refined_final.tif",

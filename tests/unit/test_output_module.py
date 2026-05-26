@@ -209,6 +209,53 @@ class TestVisualizationGenerator:
         output_path = os.path.join(self.test_dir, 'pseudo_label_overlay_rgb.png')
         assert os.path.exists(output_path)
 
+    def test_labels_to_rgba_supports_wall_rock(self):
+        pseudo_labels = np.array([[0, 1], [2, 3]], dtype=np.uint8)
+
+        overlay = VisualizationGenerator._labels_to_rgba(pseudo_labels, alpha=0.65)
+
+        assert overlay.shape == (2, 2, 4)
+        assert overlay[1, 1, 3] == pytest.approx(0.65)
+        assert overlay[1, 1, 2] > 0.0
+
+    @pytest.mark.skipif(not RASTERIO_AVAILABLE, reason="rasterio not installed")
+    def test_get_plot_extent_and_labels_uses_lonlat_for_projected_reference(self):
+        reference_path = os.path.join(self.test_dir, "reference_utm.tif")
+        transform = from_bounds(688000.0, 4294000.0, 689200.0, 4295200.0, 12, 12)
+        reference_data = np.random.rand(1, 12, 12).astype(np.float32)
+
+        with rasterio.open(
+            reference_path,
+            "w",
+            driver="GTiff",
+            height=12,
+            width=12,
+            count=1,
+            dtype=reference_data.dtype,
+            transform=transform,
+            crs="EPSG:32645",
+        ) as dst:
+            dst.write(reference_data)
+
+        extent, xlabel, ylabel, is_geo = VisualizationGenerator._get_plot_extent_and_labels(
+            (12, 12),
+            reference_path,
+        )
+
+        expected_extent = rasterio.warp.transform_bounds(
+            "EPSG:32645",
+            "EPSG:4326",
+            688000.0,
+            4294000.0,
+            689200.0,
+            4295200.0,
+            densify_pts=21,
+        )
+        assert extent == pytest.approx(expected_extent)
+        assert xlabel == "经度"
+        assert ylabel == "纬度"
+        assert is_geo is True
+
 
 class TestStatisticsLogger:
     """Tests for StatisticsLogger class."""
